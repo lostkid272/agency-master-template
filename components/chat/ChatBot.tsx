@@ -12,9 +12,7 @@ import {
   loadProjectData,
   saveProjectData,
   clearProjectData,
-  exportProjectData,
 } from "@/lib/project-store";
-import { ScrollReveal } from "@/animations/scroll-reveal";
 
 // Simple uuid v4 generator fallback
 function generateId(): string {
@@ -243,16 +241,6 @@ export function ChatBot({ onComplete }: ChatBotProps) {
     }, 100);
   };
 
-  const handleExport = () => {
-    const json = exportProjectData(projectData);
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = window.document.createElement("a");
-    a.href = url;
-    a.download = `${projectData.brandName || "project"}-brief.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
 
   return (
     <div className="flex flex-col h-full">
@@ -288,7 +276,6 @@ export function ChatBot({ onComplete }: ChatBotProps) {
             <ChatSummary
               data={projectData}
               onReset={handleReset}
-              onExport={handleExport}
             />
           </div>
         )}
@@ -309,6 +296,18 @@ export function ChatBot({ onComplete }: ChatBotProps) {
     </div>
   );
 }/home/engine/.bashrc: line 1: syntax error near unexpected token `('
+/home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'
+/home/engine/.bashrc: line 1: syntax error near unexpected token `('
+/home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'
+/home/engine/.bashrc: line 1: syntax error near unexpected token `('
+/home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'
+/home/engine/.bashrc: line 1: syntax error near unexpected token `('
+/home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'
+/home/engine/.bashrc: line 1: syntax error near unexpected token `('
+/home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'
+/home/engine/.bashrc: line 1: syntax error near unexpected token `('
+/home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'
+/home/engine/.bashrc: line 1: syntax error near unexpected token `('
 /home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'
 /home/engine/.bashrc: line 1: syntax error near unexpected token `('
 /home/engine/.bashrc: line 1: `. /etc/profile.d/workload-containment.shn# ~/.bashrc: executed by bash(1) for non-login shells.'

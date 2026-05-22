@@ -1,7 +1,10 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ProjectData } from "@/lib/types";
+import { generateBrief, GeneratedBrief } from "@/lib/brief-generator";
+import { ProjectBrief } from "./ProjectBrief";
 import { MagneticButton } from "@/animations/magnetic-button";
 
 interface ChatSummaryProps {
@@ -11,18 +14,43 @@ interface ChatSummaryProps {
 }
 
 export function ChatSummary({ data, onReset, onExport }: ChatSummaryProps) {
-  const sections = [
-    { label: "Brand Name", value: data.brandName },
-    { label: "Personality", value: data.brandPersonality.join(", ") },
-    { label: "Visual Style", value: data.visualStyle.join(", ") },
-    { label: "Colour Direction", value: data.colorPreferences },
-    { label: "Animation Energy", value: data.animationMood.join(", ") },
-    { label: "Target Audience", value: data.targetAudience },
-    { label: "Website Goals", value: data.websiteGoals.join(", ") },
-    { label: "Competitors & Inspiration", value: data.competitorWebsites },
-    { label: "Design Inspirations", value: data.inspiration.join(", ") },
-    { label: "Additional Notes", value: data.additionalNotes },
-  ].filter((s) => s.value && s.value.length > 0);
+  const [brief, setBrief] = useState<GeneratedBrief | null>(null);
+  const [isGenerating, setIsGenerating] = useState(true);
+
+  useEffect(() => {
+    // Simulate brief generation with a delay for the luxury feel
+    const timer = setTimeout(() => {
+      const generated = generateBrief(data);
+      setBrief(generated);
+      setIsGenerating(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [data]);
+
+  if (isGenerating) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="glass rounded-2xl p-8 text-center space-y-4"
+      >
+        <div className="flex justify-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-white/30 animate-bounce [animation-delay:0ms]" />
+          <span className="w-2 h-2 rounded-full bg-white/30 animate-bounce [animation-delay:150ms]" />
+          <span className="w-2 h-2 rounded-full bg-white/30 animate-bounce [animation-delay:300ms]" />
+        </div>
+        <p className="text-sm text-white/50">
+          Synthesizing your vision into a structured brief…
+        </p>
+        <p className="text-[10px] text-white/20">
+          Analyzing brand identity · Mapping visual direction · Calculating premium level
+        </p>
+      </motion.div>
+    );
+  }
+
+  if (!brief) return null;
 
   return (
     <motion.div
@@ -31,38 +59,40 @@ export function ChatSummary({ data, onReset, onExport }: ChatSummaryProps) {
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="space-y-6"
     >
-      <div className="glass rounded-2xl p-6 space-y-4">
-        <h3 className="font-heading text-lg font-semibold text-white">
-          Project Vision Summary
-        </h3>
+      <ProjectBrief brief={brief} />
 
-        <div className="space-y-3">
-          {sections.map((section, i) => (
-            <motion.div
-              key={section.label}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 + i * 0.05 }}
-              className="border-b border-white/5 pb-3 last:border-0 last:pb-0"
-            >
-              <p className="text-[11px] uppercase tracking-widest text-white/40 mb-1">
-                {section.label}
-              </p>
-              <p className="text-sm text-white/80 leading-relaxed">
-                {section.value}
-              </p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex gap-3">
+      {/* Actions */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.2 }}
+        className="flex flex-wrap items-center justify-center gap-3 pt-4"
+      >
         <MagneticButton>
           <button
             onClick={onExport}
             className="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-sm text-white/80 transition-all duration-300"
           >
-            Export as JSON
+            Export Brief (JSON)
+          </button>
+        </MagneticButton>
+
+        <MagneticButton>
+          <button
+            onClick={() => {
+              const fullBrief = generateBrief(data);
+              const json = JSON.stringify(fullBrief, null, 2);
+              const blob = new Blob([json], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+              const a = window.document.createElement("a");
+              a.href = url;
+              a.download = `${data.brandName || "project"}-brief.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="px-6 py-3 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 text-sm text-indigo-300/80 transition-all duration-300"
+          >
+            Download Brief
           </button>
         </MagneticButton>
 
@@ -74,10 +104,10 @@ export function ChatSummary({ data, onReset, onExport }: ChatSummaryProps) {
             Start Over
           </button>
         </MagneticButton>
-      </div>
+      </motion.div>
 
-      <p className="text-xs text-white/20 text-center">
-        Your project brief is saved locally. Share the JSON export with your team to kick off development.
+      <p className="text-xs text-white/15 text-center">
+        This brief was generated from your conversation. Share it with your team or export it as structured data.
       </p>
     </motion.div>
   );
